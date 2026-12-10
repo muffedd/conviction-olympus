@@ -212,7 +212,7 @@ Security: the only route that accepts input is the feed form, and its item is tr
 Python 3.10 or newer, standard library only, no install, no keys.
 
 ```bash
-git clone https://github.com/Hexraei/conviction && cd conviction
+git clone https://github.com/muffedd/conviction-olympus && cd conviction-olympus
 python3 -m conviction run --dataset data/stub --out /tmp/conviction-out   # about 0.2 s
 python3 -m conviction serve --dataset data/stub --out /tmp/conviction-out # http://127.0.0.1:8000
 python3 -m unittest discover -s tests
@@ -223,6 +223,6 @@ You should see a summary ending in `brier on visible history: calibrated 0.2582 
 ## Links
 
 - Live page: https://conviction-tau.vercel.app/
-- Repository: https://github.com/Hexraei/conviction
+- Repository: https://github.com/muffedd/conviction-olympus
 - Docs: `docs/ARCHITECTURE.md`, `docs/PROOF.md`, `docs/TEST_REPORT.md`, `docs/CITATIONS.md`, `docs/CERTIFICATION.md`, `docs/MANIPULATION.md`, `docs/LIMITS.md`, `docs/PROMPTS.md`, `docs/DEMO_SCRIPT.md`, `SECURITY.md`, `DECISIONS.md`
 - Licence: MIT, see `LICENSE`
