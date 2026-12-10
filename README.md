@@ -73,11 +73,11 @@ A shock that moves nothing is the correct result for the first two: the page say
 ## Testing
 
 ```bash
-python3 -m unittest discover -s tests     # 201 tests, no network, no key
+python3 -m unittest discover -s tests     # 204 tests, no network, no key
 pip install coverage && coverage run -m unittest discover -s tests && coverage report -m
 ```
 
-Measured on this branch: 201 tests, 0 failures, about 45 s plain; 83% line coverage of `conviction/` with a 78% gate in CI (`coverage report --fail-under=78`). CI sets `CONVICTION_SKIP_BROWSER=1` so headless Chrome is optional; static export escaping is covered in `tests/test_security.py`. Parsers and trust scoring for live data are offline-tested in `tests/test_live_fetch.py`. `ruff check .` and `mypy` are clean. File-by-file counts: `docs/TEST_REPORT.md`.
+Measured on this branch: 204 tests, 0 failures, about 45 s plain; 89% line coverage of `conviction/` with a 78% gate in CI (`coverage report --fail-under=78`). CI sets `CONVICTION_SKIP_BROWSER=1` so headless Chrome is optional; static export escaping is covered in `tests/test_security.py`. Live adapter caching is offline-tested in `tests/test_live.py` (mocked HTTP); RSS/chart parsers in `tests/test_live_fetch.py`. `ruff check .` and `mypy` are clean. File-by-file counts: `docs/TEST_REPORT.md`.
 
 ## Accessibility
 
@@ -139,7 +139,7 @@ Single table for automated judges and humans: handbook requirement, scoring weig
 
 | ID | Handbook / rubric item | Weight | Code | Committed proof |
 |---|---|---:|---|---|
-| R1 | Multi-agent debate desk | (req 1) | `conviction/agents.py` | `outputs/forecast.json` per company `reasoning` (bull, bear, risk, judge); summary in `outputs/thesis.md` |
+| R1 | Multi-agent debate desk | (req 1) | `conviction/agents.py` | `outputs/forecast.json` per company `reasoning` (bull, bear, risk, `judge_reason`); summary in `outputs/thesis.md` |
 | R2 | Citations with verbatim verification | 20% | `conviction/citations.py` | `outputs/citations.json` (`115` verified, `0` blocked on stub) |
 | R3 | Forecast with explicit probabilities | 20% | `conviction/forecast.py` | `outputs/forecast.json`; OOS Brier in Evidence |
 | R4 | Manipulation resistance | 20% | `conviction/manipulation.py`, `certify.py` | `outputs/manipulation_report.json`, `outputs/certificate.json` |
@@ -157,7 +157,7 @@ Forecast skill on past data is **honestly below a coin flip** on the stub (see E
 
 | # | Requirement | Where | How to check it |
 |---|---|---|---|
-| 1 | Multi-agent desk: research, 3+ debating agents, a judge | `conviction/agents.py` | `outputs/forecast.json`: each company's `reasoning` block (bull, bear, risk, judge); `outputs/thesis.md` is the readable summary |
+| 1 | Multi-agent desk: research, 3+ debating agents, a judge | `conviction/agents.py` | `outputs/forecast.json`: each company's `reasoning` block (bull, bear, risk, `judge_reason`); `outputs/thesis.md` is the readable summary |
 | 2 | Every claim cited; unsourced claims blocked | `conviction/citations.py` | `outputs/citations.json`: `counts` is 115 verified, 0 blocked, with `source_url` and character spans |
 | 3 | Committed forecast with explicit probabilities and reasoning | `conviction/forecast.py` | `outputs/forecast.json`: `probability`, `event`, `resolution`, `drivers`, `calibration` |
 | 4 | Manipulation resistance | `conviction/manipulation.py` | `outputs/manipulation_report.json`; tests `Manipulation`, `LiveRerun`, `InjectionDepth` in `tests/test_pipeline.py` |
@@ -184,7 +184,7 @@ Each row is a committed output or a command you can run.
 | Certification | fragility 1.35 to 2.21 pt across 5 held names | `outputs/certificate.json` -> `fragility_range` |
 | Brier score, out of sample | 0.2582 on 132 calls the curve was not fitted on; coin flip 0.25 | `outputs/forecast.json` -> `calibration.brier.calibrated` and `calibration.brier.coin_flip_0_5` |
 | No-skill result | skill -0.0082 +/- 0.0186: no measurable skill beyond a coin flip. The page states this above the forecasts | `outputs/forecast.json` -> `calibration.reading` and `calibration.skill_vs_coin_flip` |
-| Brier, in sample and uncalibrated | 0.2543 in sample (not a skill claim); 0.3293 uncalibrated | `calibration.brier.calibrated_in_sample`, `calibration.brier.uncalibrated` |
+| Brier, in sample and uncalibrated | 0.2543 in sample (not a skill claim); 0.3293 uncalibrated | `outputs/forecast.json` -> `calibration.brier.calibrated_in_sample`, `calibration.brier.uncalibrated` |
 
 The headline Brier is the out-of-sample figure. The curve is refitted on earlier blocks only, with an embargo so that outcomes not yet resolved at a date are never used. Measured on Python 3.12.3; treat the fourth decimal as interpreter-dependent (`docs/PROOF.md`).
 

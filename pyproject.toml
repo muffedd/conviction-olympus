@@ -20,7 +20,7 @@ ignore_missing_imports = true
 
 [tool.coverage.run]
 source = ["conviction", "wsgi", "api"]
-omit = ["tests/*", "conviction/live.py"]
+omit = ["tests/*"]
 
 [tool.coverage.report]
 include = ["conviction/*", "wsgi.py", "api/*"]

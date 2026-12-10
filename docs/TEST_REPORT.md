@@ -6,14 +6,14 @@ Figures below come from a run on 10 December 2026: Python 3.12, Linux, no networ
 
 | Measure | Figure |
 |---|---|
-| Tests discovered and run | 201 |
+| Tests discovered and run | 204 |
 | Failures, errors, skips | 0, 0, 1 (optional headless browser) |
 | Wall time, plain run | about 45 s |
-| Line coverage of `conviction/` (CI gate) | 83% (`fail_under=78`) |
+| Line coverage of `conviction/` (CI gate) | 89% (`fail_under=78`) |
 | ruff (E, F, I, B, UP, 100 columns) | 0 findings |
 | mypy | 0 errors in 29 source files |
 
-## What the 201 tests are
+## What the 204 tests are
 
 | File | Tests | What it checks |
 |---|---|---|
@@ -31,10 +31,11 @@ Figures below come from a run on 10 December 2026: Python 3.12, Linux, no networ
 | `tests/test_live_fetch.py` | 4 | Offline Yahoo chart JSON and RSS parsing, publisher trust scores |
 | `tests/test_explain.py` | 1 | Hindi disclosure block in plain-language output |
 | `tests/test_entrypoints.py` | 2 | Vercel `api/index.py` and `python -m conviction --help` |
+| `tests/test_live.py` | 3 | Live adapter cache + validate with mocked Yahoo/RSS fetches |
 
 ## Coverage notes
 
-- `conviction/live.py` is omitted from the coverage report (integration-only; exercised by hand). `live_fetch.py` parsers are covered offline at about 71%.
+- `conviction/live.py` is covered offline in `tests/test_live.py` with mocked `_get` (no real network). Remaining gaps are error paths and multi-ticker rate-limit retries.
 - `conviction/llm_client.py`: live HTTP to the model provider is not called in tests; the fake provider covers caching and refusal paths.
 - `conviction/server.py`: only the `serve_forever` loop is untested; routes live in `wsgi.py`.
 - Browser UI behaviour is optional in CI (`CONVICTION_SKIP_BROWSER=1`); static export escaping is always tested.
@@ -42,7 +43,7 @@ Figures below come from a run on 10 December 2026: Python 3.12, Linux, no networ
 ## Reproduce
 
 ```bash
-CONVICTION_SKIP_BROWSER=1 python3 -m unittest discover -s tests   # 201 tests, about 45 s
+CONVICTION_SKIP_BROWSER=1 python3 -m unittest discover -s tests   # 204 tests, about 45 s
 pip install ruff==0.17.6 mypy==2.4.1 coverage==7.13.4
 ruff check . && mypy
 coverage run -m unittest discover -s tests && coverage report --include="conviction/*,wsgi.py,api/*"
