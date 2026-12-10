@@ -34,7 +34,7 @@ Figures below come from a run on 10 December 2026: Python 3.12, Linux, no networ
 
 ## Coverage notes
 
-- `conviction/live.py` remains integration-only (0% in offline CI); `live_fetch.py` parsers are now covered offline at about 71%.
+- `conviction/live.py` is omitted from the coverage report (integration-only; exercised by hand). `live_fetch.py` parsers are covered offline at about 71%.
 - `conviction/llm_client.py`: live HTTP to the model provider is not called in tests; the fake provider covers caching and refusal paths.
 - `conviction/server.py`: only the `serve_forever` loop is untested; routes live in `wsgi.py`.
 - Browser UI behaviour is optional in CI (`CONVICTION_SKIP_BROWSER=1`); static export escaping is always tested.

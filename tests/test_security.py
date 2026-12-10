@@ -82,6 +82,10 @@ class SecurityHeaders(unittest.TestCase):
         self.assertEqual(headers.get("X-Content-Type-Options"), "nosniff")
         self.assertEqual(headers.get("X-Frame-Options"), "DENY")
         self.assertEqual(headers.get("Referrer-Policy"), "strict-origin-when-cross-origin")
+        self.assertEqual(
+            headers.get("Permissions-Policy"),
+            "geolocation=(), microphone=(), camera=()",
+        )
         csp = headers.get("Content-Security-Policy", "")
         self.assertIn("default-src 'none'", csp)
         self.assertIn("script-src 'self'", csp)
@@ -129,6 +133,7 @@ class SecurityHeaders(unittest.TestCase):
             "X-Content-Type-Options",
             "X-Frame-Options",
             "Referrer-Policy",
+            "Permissions-Policy",
             "Content-Security-Policy",
         ):
             self.assertIn(key, keys)

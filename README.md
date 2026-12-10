@@ -12,7 +12,7 @@ Live page: https://conviction-tau.vercel.app/
 |---|---|---|---|
 | Code Quality | Standard library only. `ruff` (E, F, I, B, UP, 100 columns) and `mypy` run in CI. A test caps files at 500 lines, functions at 120 and calls at 8 arguments; security tests no longer depend on a hanging browser in CI. | `pyproject.toml`, `.github/workflows/ci.yml`, `tests/test_limits.py`, `tests/test_security.py` | 0 ruff findings, 0 mypy errors, 29 source files |
 | Problem Statement Alignment | All eight handbook requirements are implemented and demonstrated on the committed stub run; live-only gaps (direct filings API, live social feed) are disclosed under Limitations, not hidden. Scoring rubric mapped below. | `conviction/agents.py`, `citations.py`, `forecast.py`, `manipulation.py`, `portfolio.py`, `shock.py`, `explain.py`; tables below | 8 of 8 implemented on stub; see Evidence for honest skill readout |
-| Security | Hash-pinned CSP, same-origin JSON-only POSTs, size and field limits, HTML escaping, no eval, exec, pickle or subprocess. | `wsgi.py`, `conviction/inputs.py`, `SECURITY.md`, `tests/test_security.py` | 31 security tests |
+| Security | CSP with `script-src 'self'` (module `app.js`), same-origin JSON-only POSTs, size and field limits, HTML escaping, no eval, exec, pickle or subprocess. | `wsgi.py`, `conviction/inputs.py`, `SECURITY.md`, `tests/test_security.py` | 33 security tests |
 | Efficiency | Deterministic run with no network; model replies cached on disk; a declared token budget; the hosted page serves the committed run instead of recomputing. | `conviction/pipeline.py`, `llm_client.py`, `.cache/llm/` | stub run 0.23 s, 27 MB peak memory (`/usr/bin/time -v`); `/api/outputs` 0.5 to 0.7 s on production |
 | Testing | Unit, integration, adversarial and documentation-drift tests, all offline; CI runs ruff, mypy, unittest and a coverage gate. | `tests/`, `.github/workflows/ci.yml`, `docs/TEST_REPORT.md` | see Testing section (count and coverage measured there) |
 | Accessibility | One h1, labelled controls, scoped table headers, keyboard-reachable scroll regions, a focus-trapped dialog, reduced-motion and forced-colors styles. | `conviction/web/index.html`, `conviction/web/app.js`, `tests/test_accessibility.py` | 14 tests; checked at 1280 px, screenshots in `docs/screenshots/` |
@@ -139,7 +139,7 @@ Single table for automated judges and humans: handbook requirement, scoring weig
 
 | ID | Handbook / rubric item | Weight | Code | Committed proof |
 |---|---|---:|---|---|
-| R1 | Multi-agent debate desk | (req 1) | `conviction/agents.py` | `outputs/thesis.md` |
+| R1 | Multi-agent debate desk | (req 1) | `conviction/agents.py` | `outputs/forecast.json` per company `reasoning` (bull, bear, risk, judge); summary in `outputs/thesis.md` |
 | R2 | Citations with verbatim verification | 20% | `conviction/citations.py` | `outputs/citations.json` (`115` verified, `0` blocked on stub) |
 | R3 | Forecast with explicit probabilities | 20% | `conviction/forecast.py` | `outputs/forecast.json`; OOS Brier in Evidence |
 | R4 | Manipulation resistance | 20% | `conviction/manipulation.py`, `certify.py` | `outputs/manipulation_report.json`, `outputs/certificate.json` |
@@ -157,7 +157,7 @@ Forecast skill on past data is **honestly below a coin flip** on the stub (see E
 
 | # | Requirement | Where | How to check it |
 |---|---|---|---|
-| 1 | Multi-agent desk: research, 3+ debating agents, a judge | `conviction/agents.py` | `outputs/thesis.md` shows bull, bear and risk arguments and the judge's stance per name |
+| 1 | Multi-agent desk: research, 3+ debating agents, a judge | `conviction/agents.py` | `outputs/forecast.json`: each company's `reasoning` block (bull, bear, risk, judge); `outputs/thesis.md` is the readable summary |
 | 2 | Every claim cited; unsourced claims blocked | `conviction/citations.py` | `outputs/citations.json`: `counts` is 115 verified, 0 blocked, with `source_url` and character spans |
 | 3 | Committed forecast with explicit probabilities and reasoning | `conviction/forecast.py` | `outputs/forecast.json`: `probability`, `event`, `resolution`, `drivers`, `calibration` |
 | 4 | Manipulation resistance | `conviction/manipulation.py` | `outputs/manipulation_report.json`; tests `Manipulation`, `LiveRerun`, `InjectionDepth` in `tests/test_pipeline.py` |
@@ -174,7 +174,7 @@ Each row is a committed output or a command you can run.
 |---|---|---|
 | Tests | all passing (count in `docs/TEST_REPORT.md`) | `python3 -m unittest discover -s tests`; `docs/TEST_REPORT.md` |
 | Verified claims | 115 verified, 0 blocked | `outputs/citations.json` -> `counts` |
-| Documents screened | 99 documents, 90 usable, 7 findings in 5 groups, 4 groups kept out of the evidence, 1 passage quarantined | `outputs/manipulation_report.json` |
+| Documents screened | 99 documents, 90 usable, 7 findings in 5 groups, 4 groups kept out of the evidence, 1 passage quarantined | `outputs/run_meta.json` -> `dataset.documents` (99) and `outputs/manipulation_report.json` -> `usable_docs` (90) |
 | Limit checks | max position, max sector, min cash, max names, drawdown: all true | `outputs/portfolio.json` -> `limit_checks` |
 | Book | 5 names held, 60% cash | `outputs/portfolio.json` |
 | Stress tests | -2.0% to -5.6% on the book across five scenarios | `outputs/portfolio.json` -> `stress_tests` |
@@ -182,9 +182,9 @@ Each row is a committed output or a command you can run.
 | Shock: fake fraud headline | 0.00 pt move; blocked as evidence | `outputs/shocks.json` -> `fraud` |
 | Shock: hawkish macro item | largest move 0.16 pt (A17 51.28% to 51.12%) | `outputs/shocks.json` -> `macro` |
 | Certification | fragility 1.35 to 2.21 pt across 5 held names | `outputs/certificate.json` -> `fragility_range` |
-| Brier score, out of sample | 0.2582 on 132 calls the curve was not fitted on; coin flip 0.25 | `outputs/forecast.json` -> `calibration.brier` |
-| No-skill result | skill -0.0082 +/- 0.0186: no measurable skill beyond a coin flip. The page states this above the forecasts | `outputs/forecast.json` -> `calibration.reading` |
-| Brier, in sample and uncalibrated | 0.2543 in sample (not a skill claim); 0.3293 uncalibrated | same block |
+| Brier score, out of sample | 0.2582 on 132 calls the curve was not fitted on; coin flip 0.25 | `outputs/forecast.json` -> `calibration.brier.calibrated` and `calibration.brier.coin_flip_0_5` |
+| No-skill result | skill -0.0082 +/- 0.0186: no measurable skill beyond a coin flip. The page states this above the forecasts | `outputs/forecast.json` -> `calibration.reading` and `calibration.skill_vs_coin_flip` |
+| Brier, in sample and uncalibrated | 0.2543 in sample (not a skill claim); 0.3293 uncalibrated | `calibration.brier.calibrated_in_sample`, `calibration.brier.uncalibrated` |
 
 The headline Brier is the out-of-sample figure. The curve is refitted on earlier blocks only, with an embargo so that outcomes not yet resolved at a date are never used. Measured on Python 3.12.3; treat the fourth decimal as interpreter-dependent (`docs/PROOF.md`).
 
@@ -205,7 +205,7 @@ Each item says what the desk does about the gap, then the gap.
 
 Manipulation: a screen runs before any agent reads a document. Prompt injection is matched at passage level, so a poisoned paragraph is quarantined while the clean paragraphs of the same filing stay usable; rumour wording from low-reliability sources is blocked until a reliable source corroborates it; near-identical posts about one company count as one push. Everything excluded is reported with document ids and the reason. Proof: classes `Manipulation`, `LiveRerun` and `InjectionDepth` in `tests/test_pipeline.py`, the certification tests in `tests/test_certify.py`, and the shock results above. Detail in `docs/MANIPULATION.md`.
 
-Security: the only route that accepts input is the feed form, and its item is treated as data, never as instructions. A POST must be same-origin `application/json` (403 and 415 otherwise), is size- and field-checked, and is escaped on the way into the page. Responses carry a CSP that pins the page script by sha256, which `tests/test_security.py` checks against `vercel.json`. No eval, exec, pickle or subprocess exists in the package, and a test fails if one appears. Threat model in `SECURITY.md`.
+Security: the only route that accepts input is the feed form, and its item is treated as data, never as instructions. A POST must be same-origin `application/json` (403 and 415 otherwise), is size- and field-checked, and is escaped on the way into the page. Responses carry a CSP with `script-src 'self'` so only same-origin `app.js` runs as a module; `tests/test_security.py` checks that policy against `vercel.json`. No eval, exec, pickle or subprocess exists in the package, and a test fails if one appears. Threat model in `SECURITY.md`.
 
 ## Quickstart
 

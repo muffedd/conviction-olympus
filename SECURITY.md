@@ -55,13 +55,15 @@ what it may treat as evidence.
 
 `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy:
 strict-origin-when-cross-origin`, `Permissions-Policy` with geolocation, microphone
-and camera disabled, and a `Content-Security-Policy` of `default-src 'none'` with the
-page's own inline script allowed by its sha256 hash, `style-src 'unsafe-inline'` (bar
-widths are set through `style`, which cannot execute), `connect-src 'self'`,
-`frame-ancestors 'none'`, `base-uri 'none'`, `form-action 'none'`. The same set is
-declared for the Vercel deployment in `vercel.json`; Vercel cannot compute a hash at
-deploy time, so there the policy allows inline script instead. `tests/test_security.py`
-asserts each header on the page, the API and a 404.
+and camera disabled, and a `Content-Security-Policy` of `default-src 'none'`, `script-src 'self'` (the page
+loads `app.js` as a same-origin module; there is no inline script in
+`conviction/web/index.html`), `style-src 'unsafe-inline'` (bar widths are set through
+`style`, which cannot execute), `connect-src 'self'`, `frame-ancestors 'none'`,
+`base-uri 'none'`, `form-action 'none'`. Static exports from `conviction/export.py`
+inline script for snapshots; that path is for offline demos, not the default hosted CSP.
+The same header set is declared for the Vercel deployment in `vercel.json`.
+`tests/test_security.py` asserts the headers on the page, the API and a 404, and that
+`vercel.json` matches `wsgi.CSP` on `script-src`.
 
 ## What is not in the tree
 
