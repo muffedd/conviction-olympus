@@ -49,7 +49,7 @@ from typing import Any
 
 from . import pipeline, portfolio, shock
 from .adapter import load_dataset
-from .certify_render import render as render
+from .certify_render import render
 from .citations import Claim, verify
 from .config import FORECAST
 from .corpus import Corpus, chunk_document, split_sentences

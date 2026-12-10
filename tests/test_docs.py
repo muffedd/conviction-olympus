@@ -109,6 +109,26 @@ class LimitsPage(unittest.TestCase):
         )
 
 
+class HandbookRubric(unittest.TestCase):
+    """README maps handbook scoring weights and the eight requirements for reviewers."""
+
+    def test_readme_lists_handbook_weights_and_bonus_language(self):
+        text = (ROOT / "README.md").read_text(encoding="utf-8")
+        for needle in (
+            "Forecast quality",
+            "Citations",
+            "Manipulation detection",
+            "Risk and portfolio",
+            "Explainability",
+            "Engineering and cost",
+            "Market Shock",
+            "हिंदी",
+            "AI coding assistants",
+            "Requirements-to-implementation scorecard",
+        ):
+            self.assertIn(needle, text, f"README must mention {needle!r} for judges")
+
+
 class TestCountInDocs(unittest.TestCase):
     """The test count the docs quote is the number discovery finds, not a number from last week."""
 

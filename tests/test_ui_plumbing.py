@@ -32,7 +32,8 @@ class Plumbing(unittest.TestCase):
         with open(os.path.join(out, "certificate.json"), "w") as fh:
             json.dump({"companies": [], "fragility_range": [0, 0]}, fh)
         path = export.export(run, out, tempfile.mkdtemp())
-        html = open(path, encoding="utf-8").read()
+        with open(path, encoding="utf-8") as fh:
+            html = fh.read()
         blob = json.loads(
             html.split("window.__DATA__=", 1)[1]
             .split(";window.__STATIC__", 1)[0]
@@ -166,7 +167,8 @@ class HostedApp(unittest.TestCase):
 
     def test_the_shock_route_takes_post_only_and_the_script_has_a_fallback(self):
         self.assertTrue(self.get("/api/shock")[0].startswith("404"))
-        script = open("conviction/web/app.js", encoding="utf-8").read()
+        with open("conviction/web/app.js", encoding="utf-8") as fh:
+            script = fh.read()
         self.assertIn("not available on the hosted demo", script)
         self.assertIn("if (stored && !company)", script)
 

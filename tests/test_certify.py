@@ -357,7 +357,8 @@ class Record(unittest.TestCase):
     def test_the_recorded_certificate_carries_every_attack_with_its_cost(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = certify.write(self.result, tmp)
-            saved = json.load(open(path))
+            with open(path, encoding="utf-8") as fh:
+                saved = json.load(fh)
         for company in saved["companies"]:
             self.assertEqual([a["class"] for a in company["attacks"]], CLASSES)
             for a in company["attacks"]:

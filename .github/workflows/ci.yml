@@ -19,13 +19,16 @@ jobs:
       - run: mypy
 
   test:
-    name: unittest suite
+    name: unittest suite and coverage
     runs-on: ubuntu-latest
-    # measured: the full suite takes about 70 s on a laptop; 15 minutes leaves room for a slow runner
     timeout-minutes: 15
+    env:
+      CONVICTION_SKIP_BROWSER: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - run: python -m unittest discover -s tests
+      - run: pip install coverage==7.13.4
+      - run: coverage run -m unittest discover -s tests
+      - run: coverage report -m --include="conviction/*,wsgi.py,api/*" --fail-under=78

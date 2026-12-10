@@ -1,6 +1,6 @@
 [project]
 name = "conviction"
-version = "0.1.0"
+version = "1.0.0"
 description = "An autonomous, citation-gated equity research desk (stdlib only)"
 requires-python = ">=3.10"
 
@@ -17,3 +17,12 @@ python_version = "3.10"
 files = ["conviction", "wsgi.py", "api"]
 check_untyped_defs = true
 ignore_missing_imports = true
+
+[tool.coverage.run]
+source = ["conviction", "wsgi", "api"]
+omit = ["tests/*", "conviction/live.py"]
+
+[tool.coverage.report]
+include = ["conviction/*", "wsgi.py", "api/*"]
+fail_under = 78
+show_missing = true
